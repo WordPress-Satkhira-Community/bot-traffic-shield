@@ -323,6 +323,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
+= Unreleased =
+* **Fix:** Blocked crawlers can now read robots.txt (GET/HEAD /robots.txt is always served), so they see the Disallow rules the plugin adds for them instead of a 403.
+
 = 2.1.3 (2026-11-22) =
 * **New:** 15 Pro AI crawler policy preview placeholders under Free AI Policies (DeepSeek, Grok & xAI, Mistral AI, OAI-SearchBot, Phind, iAsk.ai, Kagi AI, DuckAssist, DataForSEO, Tencent Hunyuan, Baidu ERNIE AI, Alibaba Tongyi, Imagesift, Webzio, Turnitin AI).
 * **New:** Dynamic plugin action link — "Upgrade to Pro" automatically hides on the Plugins list when Pro is activated and reappears when deactivated.
