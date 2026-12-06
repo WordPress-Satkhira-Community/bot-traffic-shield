@@ -3,7 +3,7 @@
  * Plugin Name:       Bot Traffic Shield
  * Plugin URI:        https://wpsatkhira.com/bot-traffic-shield
  * Description:       Block AI crawlers and malicious scraper bots. Lightweight, configurable, with real-time charts, AI toggles, logging, and CSV export.
- * Version:           2.1.3
+ * Version:           2.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WordPress Satkhira Community
@@ -22,7 +22,7 @@ final class BTSLD_Bot_Traffic_Shield {
     /**
      * Plugin version.
      */
-    const VERSION = '2.1.3';
+    const VERSION = '2.2';
 
     /**
      * Singleton instance.
@@ -81,6 +81,7 @@ final class BTSLD_Bot_Traffic_Shield {
     private function includes() {
         require_once BTSLD_PLUGIN_DIR . 'includes/class-btsld-core.php';
         require_once BTSLD_PLUGIN_DIR . 'includes/class-btsld-admin.php';
+        require_once BTSLD_PLUGIN_DIR . 'includes/class-btsld-admin-notice.php';
         require_once BTSLD_PLUGIN_DIR . 'includes/class-btsld-premium.php';
 
         // Load admin bar class if present
@@ -105,6 +106,7 @@ final class BTSLD_Bot_Traffic_Shield {
         // Admin components (Dashboard, Settings, Charts)
         if ( is_admin() ) {
             BTSLD_Admin::instance();
+            BTSLD_Admin_Notice::instance();
 
             // Premium menus (locked until Bot Traffic Shield Pro is active)
             BTSLD_Premium::instance();

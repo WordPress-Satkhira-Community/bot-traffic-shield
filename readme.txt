@@ -5,7 +5,7 @@ Tags: Bad Bots, block bots, Stop Bots, AI Spider, AI Crawler
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -323,7 +323,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
-= Unreleased =
+= 2.2 (2026-12-06) =
+* **New:** Modern WordPress admin notification bar shown on plugin activation (onboarding, live protection summary, or paused-shield warning) with a 72-hour close cooldown.
+* **New:** Dedicated Upgrade to Pro admin notice appearing 24 hours after activation with a 7-day reminder cooldown that automatically disappears when Bot Traffic Shield Pro is active.
 * **Fix:** Blocked crawlers can now read robots.txt (GET/HEAD /robots.txt is always served), so they see the Disallow rules the plugin adds for them instead of a 403.
 
 = 2.1.3 (2026-11-22) =
@@ -421,6 +423,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 * Custom User-Agent blocking
 
 == Upgrade Notice ==
+
+= 2.2 =
+Adds modern context-aware admin notices with 72-hour and 7-day reminder cooldowns (auto-hidden for Pro users), button styling refinements, and improved robots.txt accessibility for crawlers. Recommended update for all users.
 
 = 2.1.3 =
 Adds 15 Pro AI crawler preview policies, dynamic "Upgrade to Pro" action link visibility based on Pro activation, streamlined FAQ, and improved admin UI styling. Recommended update for all users.

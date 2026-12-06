@@ -3,7 +3,7 @@
  * Admin Bar Toolbar Widget for Bot Traffic Shield.
  *
  * @package BotTrafficShield
- * @version 2.1.3
+ * @version 2.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

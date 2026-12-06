@@ -3,7 +3,7 @@
  * Core protection and data engine for Bot Traffic Shield.
  *
  * @package BotTrafficShield
- * @version 2.1.3
+ * @version 2.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -653,6 +653,11 @@ class BTSLD_Core {
         }
         if ( false === get_option( 'btsld_stats_daily' ) ) {
             update_option( 'btsld_stats_daily', array() );
+        }
+
+        // Ensure the admin notification bar is shown immediately upon plugin activation.
+        if ( class_exists( 'BTSLD_Admin_Notice' ) ) {
+            BTSLD_Admin_Notice::reset_dismissal();
         }
     }
 

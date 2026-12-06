@@ -1,6 +1,6 @@
 /**
  * Bot Traffic Shield - Admin Dashboard & Chart Engine
- * Version: 2.1.3
+ * Version: 2.2
  */
 (function($) {
     'use strict';
