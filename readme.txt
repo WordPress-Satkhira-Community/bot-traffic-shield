@@ -5,13 +5,17 @@ Tags: Bad Bots, block bots, Stop Bots, AI Spider, AI Crawler
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A powerful and user-friendly plugin to block AI crawlers and malicious data scraper bots, protecting your content and server resources.
+**Stop AI crawlers, protect your content, and take control of server traffic with a lightweight, SEO-safe WordPress plugin.**
+
+> **Need more control?** Unlock behavioral bot detection, rate limiting, IP management, advanced analytics, and real-time alerts with **[Bot Traffic Shield Pro](https://wpsatkhira.com/bot-traffic-shield.html#pricing)**.
 
 == Description ==
+
+https://www.youtube.com/watch?v=UGUizjItQTg
 
 In the age of AI, your valuable website content is a prime target for data crawlers from large tech companies. **Bot Traffic Shield** is your first line of defense against content theft and unauthorized scraping.
 
@@ -323,6 +327,10 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
+= 2.2.1 (2026-12-09) =
+* **Improved:** Updated plugin metadata and documentation for the 2.2.1 release.
+* **Improved:** Added a demo video and a prominent Bot Traffic Shield Pro upgrade callout to the readme.
+
 = 2.2 (2026-12-06) =
 * **New:** Modern WordPress admin notification bar shown on plugin activation (onboarding, live protection summary, or paused-shield warning) with a 72-hour close cooldown.
 * **New:** Dedicated Upgrade to Pro admin notice appearing 24 hours after activation with a 7-day reminder cooldown that automatically disappears when Bot Traffic Shield Pro is active.
@@ -423,6 +431,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 * Custom User-Agent blocking
 
 == Upgrade Notice ==
+
+= 2.2.1 =
+Documentation and release metadata update. Recommended update for all users.
 
 = 2.2 =
 Adds modern context-aware admin notices with 72-hour and 7-day reminder cooldowns (auto-hidden for Pro users), button styling refinements, and improved robots.txt accessibility for crawlers. Recommended update for all users.
