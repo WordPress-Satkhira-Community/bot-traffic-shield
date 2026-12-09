@@ -3,7 +3,7 @@
  * Admin management, settings, charts, and dashboard interface.
  *
  * @package BotTrafficShield
- * @version 2.2.1
+ * @version 2.2.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

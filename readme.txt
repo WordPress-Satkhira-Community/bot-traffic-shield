@@ -5,17 +5,18 @@ Tags: Bad Bots, block bots, Stop Bots, AI Spider, AI Crawler
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 **Stop AI crawlers, protect your content, and take control of server traffic with a lightweight, SEO-safe WordPress plugin.**
 
-> **Need more control?** Unlock behavioral bot detection, rate limiting, IP management, advanced analytics, and real-time alerts with **[Bot Traffic Shield Pro](https://wpsatkhira.com/bot-traffic-shield.html#pricing)**.
-
 == Description ==
 
 https://www.youtube.com/watch?v=UGUizjItQTg
+
+> **Need more control?** Unlock behavioral bot detection, rate limiting, IP management, advanced analytics, and real-time alerts with **[Bot Traffic Shield Pro](https://wpsatkhira.com/bot-traffic-shield.html#pricing)**.
+
 
 In the age of AI, your valuable website content is a prime target for data crawlers from large tech companies. **Bot Traffic Shield** is your first line of defense against content theft and unauthorized scraping.
 
@@ -327,8 +328,8 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
-= 2.2.1 (2026-12-09) =
-* **Improved:** Updated plugin metadata and documentation for the 2.2.1 release.
+= 2.2.2 (2026-12-09) =
+* **Improved:** Updated plugin metadata and documentation for the 2.2.2 release.
 * **Improved:** Added a demo video and a prominent Bot Traffic Shield Pro upgrade callout to the readme.
 
 = 2.2 (2026-12-06) =
@@ -432,7 +433,7 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Upgrade Notice ==
 
-= 2.2.1 =
+= 2.2.2 =
 Documentation and release metadata update. Recommended update for all users.
 
 = 2.2 =
