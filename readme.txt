@@ -3,9 +3,9 @@ Contributors: wpsatkhira, wpdelower, zakir021063008, jsrasheduzzaman, iqbal51113
 Donate link: https://wpsatkhira.com/donate/
 Tags: Bad Bots, block bots, Stop Bots, AI Spider, AI Crawler
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -328,6 +328,10 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
+= 2.3.0 (2026-12-13) =
+* **Improved:** Updated WordPress compatibility metadata for WordPress 7.2.
+* **Improved:** Updated plugin release metadata to version 2.3.0.
+
 = 2.2.2 (2026-12-09) =
 * **Improved:** Updated plugin metadata and documentation for the 2.2.2 release.
 * **Improved:** Added a demo video and a prominent Bot Traffic Shield Pro upgrade callout to the readme.
@@ -432,6 +436,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 * Custom User-Agent blocking
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+Updates plugin release metadata and declares compatibility with WordPress 7.2. Recommended update for all users.
 
 = 2.2.2 =
 Documentation and release metadata update. Recommended update for all users.
