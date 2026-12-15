@@ -111,7 +111,7 @@ This lightweight yet powerful plugin identifies and blocks a wide range of AI bo
 *   Master on/off switch for all blocking features
 
 **Modern, Intuitive Interface**
-*   Separate Bot Shield menu pages: Dashboard (analytics only), Rules & Crawlers, General Settings, and Activity Log
+*   Separate Bot Shield menu pages: Dashboard (analytics only), Rules & Policies, General Settings, and Activity Log
 *   Interactive Chart.js visualizations with smooth animations
 *   Card-based KPI metrics grid
 *   Modern toggle switches and responsive grid layouts
@@ -172,8 +172,8 @@ Upgrade to **Bot Traffic Shield Pro** for advanced detection, traffic control an
 1. Install and activate the plugin
 2. Bot Traffic Shield immediately starts blocking known AI bots
 3. Visit **Bot Shield > Dashboard** to monitor blocked traffic visually
-4. Fine-tune protection under **Bot Shield > Rules & Crawlers** by toggling individual providers
-5. Optionally control regional search engines in the **Search Engine Rules** tab under Rules & Crawlers
+4. Fine-tune protection under **Bot Shield > Rules & Policies** by toggling individual providers
+5. Optionally control regional search engines in the **Search Engine Rules** tab under Rules & Policies
 6. Check **Bot Shield > Activity Log** for detailed block records
 7. Export logs for analysis or record-keeping
 
@@ -330,7 +330,6 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 = Unreleased =
 * **Improved:** General Settings and Activity Log are now separate Bot Shield menu pages instead of tabs on the Dashboard. The Dashboard page shows analytics only.
-* **Improved:** The Rules & Policies menu is renamed to Rules & Crawlers (same page and URL, so existing links and Pro sections keep working).
 * **Improved:** Old Dashboard tab bookmarks (#tab-settings, #tab-log) redirect to the new General Settings and Activity Log pages.
 
 = 2.3.0 (2026-12-13) =

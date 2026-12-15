@@ -28,7 +28,7 @@ class BTSLD_Admin {
     const ACTIVITY_LOG_SLUG = 'bot-traffic-shield-activity-log';
 
     /**
-     * Slug of the Rules & Crawlers submenu page.
+     * Slug of the Rules & Policies submenu page.
      *
      * Registered by BTSLD_Premium (it also hosts the Pro rule sections), so
      * the slug is kept unchanged for Pro and for existing links.
@@ -103,7 +103,7 @@ class BTSLD_Admin {
             76
         );
 
-        // Dashboard (analytics only). Rules & Crawlers and the remaining
+        // Dashboard (analytics only). Rules & Policies and the remaining
         // Pro submenus are added by BTSLD_Premium; reorder_submenu() puts
         // every submenu in its final order.
         $this->page_hook = add_submenu_page(
@@ -136,7 +136,7 @@ class BTSLD_Admin {
     }
 
     /**
-     * Order the Bot Shield submenu: Dashboard, Rules & Crawlers, General
+     * Order the Bot Shield submenu: Dashboard, Rules & Policies, General
      * Settings, Activity Log, then every Pro item in its existing order.
      *
      * The free pages and the Pro groups are registered by different classes
@@ -273,7 +273,7 @@ class BTSLD_Admin {
     }
 
     /**
-     * Render a free rule screen inside the Rules & Crawlers menu group.
+     * Render a free rule screen inside the Rules & Policies menu group.
      *
      * @param string $key Rule screen key.
      */
