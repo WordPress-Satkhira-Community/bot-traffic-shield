@@ -57,6 +57,13 @@
     gap: 16px;
 }
 
+.btsld-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .btsld-logo-badge {
     background: linear-gradient(135deg, var(--btsld-primary) 0%, var(--btsld-primary-hover) 100%);
     color: #ffffff;
@@ -193,10 +200,9 @@
     box-shadow: var(--btsld-shadow-sm);
 }
 
-/* Upgrade button at the end of the tab bar (free version only).
+/* Upgrade button in the page header (free version only).
    Same amber as the "Upgrade to Pro" admin menu item. */
-.btsld-tabs-nav .btsld-upgrade-tab-btn {
-    margin-left: auto;
+.btsld-wrap .btsld-upgrade-tab-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -209,14 +215,14 @@
     text-decoration: none !important;
 }
 
-.btsld-tabs-nav .btsld-upgrade-tab-btn:hover,
-.btsld-tabs-nav .btsld-upgrade-tab-btn:focus {
+.btsld-wrap .btsld-upgrade-tab-btn:hover,
+.btsld-wrap .btsld-upgrade-tab-btn:focus {
     background: #f59e0b;
     border-color: #f59e0b;
     color: #1e293b;
 }
 
-.btsld-tabs-nav .btsld-upgrade-tab-btn .dashicons {
+.btsld-wrap .btsld-upgrade-tab-btn .dashicons {
     font-size: 16px;
     width: 16px;
     height: 16px;
