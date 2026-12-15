@@ -162,8 +162,8 @@ class BTSLD_Premium {
     public static function get_groups() {
         $groups = array(
             'policies'     => array(
-                'title'      => __( 'Rules & Policies', 'bot-traffic-shield' ),
-                'menu_title' => __( 'Rules & Policies', 'bot-traffic-shield' ),
+                'title'      => __( 'Rules & Crawlers', 'bot-traffic-shield' ),
+                'menu_title' => __( 'Rules & Crawlers', 'bot-traffic-shield' ),
                 'icon'       => 'dashicons-filter',
                 'tagline'    => __( 'Decide which crawlers may access what.', 'bot-traffic-shield' ),
                 'sections'   => array( 'search-engines', 'ai-policies', 'path-rules', 'rules', 'fake-bots', 'ai-categories', 'ai-presets' ),

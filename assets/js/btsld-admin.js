@@ -11,12 +11,11 @@
     let currentMetric = 'requests'; // 'requests' or 'bandwidth'
 
     $(document).ready(function() {
-        initTabs();
+        initLegacyTabRedirects();
         initCharts();
         initMetricSelector();
         initTimeframeSelector();
         initLiveRefresh();
-        initLogNavigation();
         initBulkAiActions();
         initBulkSeActions();
         initSearchEngineConfirm();
@@ -24,84 +23,44 @@
     });
 
     /**
-     * Tab Navigation Controller
+     * Legacy tab bookmarks.
+     *
+     * General Settings and Activity Log used to be tabs on the Dashboard
+     * page (#tab-settings / #tab-log); they are separate menu pages now, so
+     * old bookmarks and links are sent to the matching page. Hashes are
+     * never sent to the server, which is why this redirect lives here.
      */
-    function initTabs() {
-        const $tabs = $('.btsld-tabs-nav .nav-tab[href^="#"]');
-        const $contents = $('.btsld-tab-content');
-
-        // Handle URL hash on initial page load (with fallback for old hash anchors)
-        let hash = window.location.hash;
-        if (hash === '#settings') hash = '#tab-settings';
-        if (hash === '#log') hash = '#tab-log';
-        if (hash === '#tab-ai-crawlers' || hash === '#blocked-bots') {
-            window.location.assign('admin.php?page=bot-traffic-shield-policies&tab=ai-policies');
-            return;
-        }
-        if (hash === '#tab-search-engines') {
-            window.location.assign('admin.php?page=bot-traffic-shield-policies&tab=search-engines');
+    function initLegacyTabRedirects() {
+        const page = new URLSearchParams(window.location.search).get('page');
+        if (page !== 'bot-traffic-shield') {
             return;
         }
 
-        if (hash && $(hash).length) {
-            $tabs.removeClass('nav-tab-active');
-            $tabs.filter('[href="' + hash + '"]').addClass('nav-tab-active');
-            $contents.removeClass('btsld-tab-active').hide();
-            $(hash).addClass('btsld-tab-active').fadeIn(150);
+        const redirects = {
+            '#settings': 'admin.php?page=bot-traffic-shield-settings',
+            '#tab-settings': 'admin.php?page=bot-traffic-shield-settings',
+            '#log': 'admin.php?page=bot-traffic-shield-activity-log',
+            '#tab-log': 'admin.php?page=bot-traffic-shield-activity-log',
+            '#tab-ai-crawlers': 'admin.php?page=bot-traffic-shield-policies&tab=ai-policies',
+            '#blocked-bots': 'admin.php?page=bot-traffic-shield-policies&tab=ai-policies',
+            '#tab-search-engines': 'admin.php?page=bot-traffic-shield-policies&tab=search-engines'
+        };
+
+        const target = redirects[window.location.hash];
+        if (target) {
+            window.location.replace(target);
         }
-
-        // Tab click event
-        $tabs.on('click', function(e) {
-            e.preventDefault();
-            const targetId = $(this).attr('href');
-
-            if (!$(targetId).length) return;
-
-            $tabs.removeClass('nav-tab-active');
-            $(this).addClass('nav-tab-active');
-
-            $contents.removeClass('btsld-tab-active').hide();
-            $(targetId).addClass('btsld-tab-active').fadeIn(150, function() {
-                // Trigger chart redraw when switching back to dashboard
-                if (targetId === '#tab-dashboard' && trafficChartInstance) {
-                    trafficChartInstance.resize();
-                    if (donutChartInstance) donutChartInstance.resize();
-                }
-            });
-
-            if (history.pushState) {
-                history.pushState(null, null, targetId);
-            } else {
-                window.location.hash = targetId;
-            }
-        });
-    }
-
-    /**
-     * Jump smoothly to the Activity Log tab from dashboard links
-     */
-    function initLogNavigation() {
-        $(document).on('click', '.btsld-nav-to-log', function(e) {
-            e.preventDefault();
-            const $logTab = $('.btsld-tabs-nav .nav-tab[href="#tab-log"]');
-            if ($logTab.length) {
-                $logTab.trigger('click');
-                $('html, body').animate({
-                    scrollTop: $('#tab-log').offset().top - 80
-                }, 250);
-            }
-        });
     }
 
     /**
      * Chart.js Analytics Engine
      */
     function initCharts() {
-        if (typeof Chart === 'undefined' || !btsld_admin.chartData) {
+        if (typeof Chart === 'undefined' || !btsld_admin.chartData || !btsld_admin.chartData[currentRange]) {
             return;
         }
 
-        const dataSet = btsld_admin.chartData[currentRange] || btsld_admin.chartData['7'];
+        const dataSet = btsld_admin.chartData[currentRange];
 
         // 1. Line Chart: Blocked Traffic & Bandwidth Trend
         const ctxTraffic = document.getElementById('btsldTrafficChart');

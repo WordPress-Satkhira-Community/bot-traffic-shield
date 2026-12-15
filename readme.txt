@@ -55,7 +55,7 @@ This lightweight yet powerful plugin identifies and blocks a wide range of AI bo
 *   Switchable timeframes: 7-day, 14-day, and 30-day historical views
 *   6 KPI summary cards: Total Blocks, Bandwidth Saved, DB Queries Spared, Blocked Today (24h), Active AI Rules, and Top Scraper Threat
 *   Top Scrapers Leaderboard with visual percentage progress bars and provider badges
-*   Live Intercepted Threats Feed directly on the dashboard tab displaying the latest 5 blocked bots in real-time
+*   Live Intercepted Threats Feed directly on the Dashboard page displaying the latest 5 blocked bots in real-time
 *   One-click AJAX Live Refresh button to update all metrics and charts without reloading the page
 *   Bot traffic breakdown showing which AI crawlers hit your site the most
 
@@ -111,7 +111,7 @@ This lightweight yet powerful plugin identifies and blocks a wide range of AI bo
 *   Master on/off switch for all blocking features
 
 **Modern, Intuitive Interface**
-*   Dashboard with General Settings and Activity Log tabs; free AI and search engine controls are under Rules & Policies
+*   Separate Bot Shield menu pages: Dashboard (analytics only), Rules & Crawlers, General Settings, and Activity Log
 *   Interactive Chart.js visualizations with smooth animations
 *   Card-based KPI metrics grid
 *   Modern toggle switches and responsive grid layouts
@@ -171,10 +171,10 @@ Upgrade to **Bot Traffic Shield Pro** for advanced detection, traffic control an
 
 1. Install and activate the plugin
 2. Bot Traffic Shield immediately starts blocking known AI bots
-3. Visit the **Dashboard & Charts** tab to monitor blocked traffic visually
-4. Fine-tune protection in the **AI Crawler Rules** tab by toggling individual providers
-5. Optionally control regional search engines in the **Search Engine Rules** tab
-6. Check the **Activity Log** tab for detailed block records
+3. Visit **Bot Shield > Dashboard** to monitor blocked traffic visually
+4. Fine-tune protection under **Bot Shield > Rules & Crawlers** by toggling individual providers
+5. Optionally control regional search engines in the **Search Engine Rules** tab under Rules & Crawlers
+6. Check **Bot Shield > Activity Log** for detailed block records
 7. Export logs for analysis or record-keeping
 
 **No complicated setup. No API keys. No subscriptions for the free version.**
@@ -222,7 +222,7 @@ Stop letting AI companies profit from your hard work. Install Bot Traffic Shield
 *   Logging is **enabled by default** to power the analytics dashboard
 *   Visit the **AI Crawler Rules** tab to customize which AI providers to block
 *   Visit the **Search Engine Rules** tab to allow or block regional search engines (core Google/Bing/Yahoo stay always on)
-*   Check the **Dashboard & Charts** tab to see real-time blocking analytics
+*   Check the **Dashboard** page to see real-time blocking analytics
 
 == Frequently Asked Questions ==
 
@@ -283,7 +283,7 @@ Example: If you want to block "BadBot/1.0", simply add that line to the textarea
 
 = How do I read the analytics charts? =
 
-The **Dashboard & Charts** tab shows two interactive charts:
+The **Dashboard** page shows two interactive charts:
 
 *   **Blocked Requests Trend** (line chart): Shows daily blocked bot counts over time. Use the 7/14/30-day buttons to change the timeframe.
 *   **Bot Traffic Breakdown** (doughnut chart): Shows which AI crawlers are hitting your site most frequently.
@@ -327,6 +327,11 @@ No. The free version works completely offline on your server. No API keys, no ac
 6. Admin toolbar widget showing blocked count
 
 == Changelog ==
+
+= Unreleased =
+* **Improved:** General Settings and Activity Log are now separate Bot Shield menu pages instead of tabs on the Dashboard. The Dashboard page shows analytics only.
+* **Improved:** The Rules & Policies menu is renamed to Rules & Crawlers (same page and URL, so existing links and Pro sections keep working).
+* **Improved:** Old Dashboard tab bookmarks (#tab-settings, #tab-log) redirect to the new General Settings and Activity Log pages.
 
 = 2.3.0 (2026-12-13) =
 * **Improved:** Updated WordPress compatibility metadata for WordPress 7.2.
