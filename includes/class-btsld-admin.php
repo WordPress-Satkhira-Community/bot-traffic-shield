@@ -18,6 +18,24 @@ class BTSLD_Admin {
     const MENU_SLUG = 'bot-traffic-shield';
 
     /**
+     * Slug of the General Settings submenu page.
+     */
+    const SETTINGS_SLUG = 'bot-traffic-shield-settings';
+
+    /**
+     * Slug of the Activity Log submenu page.
+     */
+    const ACTIVITY_LOG_SLUG = 'bot-traffic-shield-activity-log';
+
+    /**
+     * Slug of the Rules & Policies submenu page.
+     *
+     * Registered by BTSLD_Premium (it also hosts the Pro rule sections), so
+     * the slug is kept unchanged for Pro and for existing links.
+     */
+    const RULES_SLUG = 'bot-traffic-shield-policies';
+
+    /**
      * Singleton instance.
      *
      * @var BTSLD_Admin|null
@@ -30,6 +48,13 @@ class BTSLD_Admin {
      * @var string
      */
     private $page_hook = '';
+
+    /**
+     * Hook suffixes of the free admin pages, keyed by screen.
+     *
+     * @var string[]
+     */
+    private $page_hooks = array();
 
     /**
      * Main Instance.
@@ -48,6 +73,8 @@ class BTSLD_Admin {
      */
     private function __construct() {
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+        // Run last so the free pages can be ordered around the Pro menus.
+        add_action( 'admin_menu', array( $this, 'reorder_submenu' ), 999 );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
         add_action( 'admin_init', array( $this, 'redirect_legacy_settings_url' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
@@ -76,15 +103,84 @@ class BTSLD_Admin {
             76
         );
 
-        // Premium submenus are added after this one by BTSLD_Premium.
+        // Dashboard (analytics only). Rules & Policies and the remaining
+        // Pro submenus are added by BTSLD_Premium; reorder_submenu() puts
+        // every submenu in its final order.
         $this->page_hook = add_submenu_page(
             self::MENU_SLUG,
-            __( 'Bot Traffic Shield', 'bot-traffic-shield' ),
+            __( 'Dashboard', 'bot-traffic-shield' ),
             __( 'Dashboard', 'bot-traffic-shield' ),
             'manage_options',
             self::MENU_SLUG,
             array( $this, 'admin_page_html' )
         );
+        $this->page_hooks['dashboard'] = $this->page_hook;
+
+        $this->page_hooks['settings'] = add_submenu_page(
+            self::MENU_SLUG,
+            __( 'General Settings', 'bot-traffic-shield' ),
+            __( 'General Settings', 'bot-traffic-shield' ),
+            'manage_options',
+            self::SETTINGS_SLUG,
+            array( $this, 'general_settings_page_html' )
+        );
+
+        $this->page_hooks['activity_log'] = add_submenu_page(
+            self::MENU_SLUG,
+            __( 'Activity Log', 'bot-traffic-shield' ),
+            __( 'Activity Log', 'bot-traffic-shield' ),
+            'manage_options',
+            self::ACTIVITY_LOG_SLUG,
+            array( $this, 'activity_log_page_html' )
+        );
+    }
+
+    /**
+     * Order the Bot Shield submenu: Dashboard, Rules & Policies, General
+     * Settings, Activity Log, then every Pro item in its existing order.
+     *
+     * The free pages and the Pro groups are registered by different classes
+     * at different priorities, so the final order is normalised here instead
+     * of depending on registration order.
+     */
+    public function reorder_submenu() {
+        global $submenu;
+
+        if ( empty( $submenu[ self::MENU_SLUG ] ) || ! is_array( $submenu[ self::MENU_SLUG ] ) ) {
+            return;
+        }
+
+        $order = array(
+            self::MENU_SLUG         => 0,
+            self::RULES_SLUG        => 1,
+            self::SETTINGS_SLUG     => 2,
+            self::ACTIVITY_LOG_SLUG => 3,
+        );
+
+        $items = array();
+        foreach ( array_values( $submenu[ self::MENU_SLUG ] ) as $index => $item ) {
+            $slug    = isset( $item[2] ) ? (string) $item[2] : '';
+            $items[] = array(
+                'rank'  => isset( $order[ $slug ] ) ? $order[ $slug ] : 4,
+                'index' => $index,
+                'item'  => $item,
+            );
+        }
+
+        usort(
+            $items,
+            static function ( $a, $b ) {
+                if ( $a['rank'] === $b['rank'] ) {
+                    return $a['index'] < $b['index'] ? -1 : 1;
+                }
+                return $a['rank'] < $b['rank'] ? -1 : 1;
+            }
+        );
+
+        $submenu[ self::MENU_SLUG ] = array();
+        foreach ( $items as $entry ) {
+            $submenu[ self::MENU_SLUG ][] = $entry['item'];
+        }
     }
 
     /**
@@ -107,22 +203,25 @@ class BTSLD_Admin {
      */
     public function enqueue_assets( $hook ) {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Used only to identify the current admin screen.
-        $page          = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-        $is_dashboard  = $this->page_hook === $hook;
-        $is_policies   = 'bot-traffic-shield-policies' === $page;
+        $page         = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        $is_dashboard = $this->page_hook === $hook;
+        $is_our_page  = in_array( $hook, $this->page_hooks, true ) || self::RULES_SLUG === $page;
 
-        if ( ! $is_dashboard && ! $is_policies ) {
+        if ( ! $is_our_page ) {
             return;
         }
 
-        // Chart.js library (bundled locally for WordPress.org compliance)
-        wp_enqueue_script(
-            'btsld-chartjs',
-            BTSLD_PLUGIN_URL . 'assets/js/chart.umd.min.js',
-            array(),
-            '4.4.1',
-            true
-        );
+        if ( $is_dashboard ) {
+            // Chart.js library (bundled locally for WordPress.org compliance).
+            // Only the Dashboard shows charts, so only it loads the library.
+            wp_enqueue_script(
+                'btsld-chartjs',
+                BTSLD_PLUGIN_URL . 'assets/js/chart.umd.min.js',
+                array(),
+                '4.4.1',
+                true
+            );
+        }
 
         // Plugin Admin Styles
         wp_enqueue_style(
@@ -136,15 +235,21 @@ class BTSLD_Admin {
         wp_enqueue_script(
             'btsld-admin-js',
             BTSLD_PLUGIN_URL . 'assets/js/btsld-admin.js',
-            array( 'jquery', 'btsld-chartjs' ),
+            $is_dashboard ? array( 'jquery', 'btsld-chartjs' ) : array( 'jquery' ),
             BTSLD_VERSION,
             true
         );
 
-        // Prepare localized datasets for 7, 14, and 30 day chart views
-        $chart_data_7  = BTSLD_Core::get_chart_data( 7 );
-        $chart_data_14 = BTSLD_Core::get_chart_data( 14 );
-        $chart_data_30 = BTSLD_Core::get_chart_data( 30 );
+        // Prepare localized datasets for 7, 14, and 30 day chart views.
+        // Only the Dashboard needs them; other pages skip the queries.
+        $chart_data = array();
+        if ( $is_dashboard ) {
+            $chart_data = array(
+                '7'  => BTSLD_Core::get_chart_data( 7 ),
+                '14' => BTSLD_Core::get_chart_data( 14 ),
+                '30' => BTSLD_Core::get_chart_data( 30 ),
+            );
+        }
 
         wp_localize_script( 'btsld-admin-js', 'btsld_admin', array(
             'ajax_url'         => admin_url( 'admin-ajax.php' ),
@@ -163,11 +268,7 @@ class BTSLD_Admin {
             'unit_bandwidth'   => __( 'MB saved', 'bot-traffic-shield' ),
             /* translators: %s: search engine / crawler name */
             'confirm_disable_se' => __( 'Disabling %s will block its crawler from indexing your site — only do this if you do not need that traffic. Continue?', 'bot-traffic-shield' ),
-            'chartData'        => array(
-                '7'  => $chart_data_7,
-                '14' => $chart_data_14,
-                '30' => $chart_data_30,
-            ),
+            'chartData'        => $chart_data,
         ) );
     }
 
@@ -855,7 +956,6 @@ class BTSLD_Admin {
             'total'        => $total_pages,
             'current'      => $current_page,
             'type'         => 'plain',
-            'add_fragment' => '#tab-log',
         ) );
 
         if ( $page_links ) {
@@ -873,9 +973,34 @@ class BTSLD_Admin {
     }
 
     /**
-     * Main Admin Page HTML.
+     * Dashboard page (analytics only).
      */
     public function admin_page_html() {
+        $this->render_admin_page( 'dashboard' );
+    }
+
+    /**
+     * General Settings page.
+     */
+    public function general_settings_page_html() {
+        $this->render_admin_page( 'settings' );
+    }
+
+    /**
+     * Activity Log page.
+     */
+    public function activity_log_page_html() {
+        $this->render_admin_page( 'activity_log' );
+    }
+
+    /**
+     * Render one free admin page. Each screen is its own submenu page; the
+     * shared header is printed for all of them and only the requested
+     * screen's content follows.
+     *
+     * @param string $screen One of 'dashboard', 'settings', 'activity_log'.
+     */
+    private function render_admin_page( $screen ) {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
@@ -949,7 +1074,17 @@ class BTSLD_Admin {
                     </div>
                     <div>
                         <h1><?php esc_html_e( 'Bot Traffic Shield', 'bot-traffic-shield' ); ?> <span class="btsld-version-pill">v<?php echo esc_html( BTSLD_VERSION ); ?></span></h1>
-                        <p class="btsld-subtitle"><?php esc_html_e( 'Block unauthorized AI scrapers, protect bandwidth, and monitor traffic in real-time.', 'bot-traffic-shield' ); ?></p>
+                        <p class="btsld-subtitle">
+                            <?php
+                            if ( 'settings' === $screen ) {
+                                esc_html_e( 'General Settings — master switch, logging, and your custom blocklist.', 'bot-traffic-shield' );
+                            } elseif ( 'activity_log' === $screen ) {
+                                esc_html_e( 'Activity Log — every blocked crawler request, with CSV export.', 'bot-traffic-shield' );
+                            } else {
+                                esc_html_e( 'Block unauthorized AI scrapers, protect bandwidth, and monitor traffic in real-time.', 'bot-traffic-shield' );
+                            }
+                            ?>
+                        </p>
                     </div>
                 </div>
                 <div class="btsld-header-right">
@@ -957,6 +1092,11 @@ class BTSLD_Admin {
                         <span class="status-dot"></span>
                         <?php echo $is_shield_enabled ? esc_html__( 'Shield Active', 'bot-traffic-shield' ) : esc_html__( 'Shield Paused', 'bot-traffic-shield' ); ?>
                     </span>
+                    <?php if ( class_exists( 'BTSLD_Premium' ) && ! BTSLD_Premium::is_active() ) : ?>
+                        <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_url() ); ?>" class="button btsld-upgrade-tab-btn" target="_blank" rel="noopener noreferrer">
+                            <span class="dashicons dashicons-star-filled" aria-hidden="true"></span> <?php esc_html_e( 'Upgrade to Pro', 'bot-traffic-shield' ); ?>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </header>
             <hr class="wp-header-end">
@@ -966,27 +1106,8 @@ class BTSLD_Admin {
             settings_errors();
             ?>
 
-            <!-- Navigation Tabs -->
-            <nav class="nav-tab-wrapper btsld-tabs-nav">
-                <a href="#tab-dashboard" class="nav-tab nav-tab-active">
-                    <span class="dashicons dashicons-chart-bar"></span> <?php esc_html_e( 'Dashboard & Charts', 'bot-traffic-shield' ); ?>
-                </a>
-                <a href="#tab-settings" class="nav-tab">
-                    <span class="dashicons dashicons-admin-settings"></span> <?php esc_html_e( 'General Settings', 'bot-traffic-shield' ); ?>
-                </a>
-                <?php if ( $activity_log_enabled ) : ?>
-                <a href="#tab-log" class="nav-tab">
-                    <span class="dashicons dashicons-list-view"></span> <?php esc_html_e( 'Activity Log', 'bot-traffic-shield' ); ?>
-                </a>
-                <?php endif; ?>
-                <?php if ( class_exists( 'BTSLD_Premium' ) && ! BTSLD_Premium::is_active() ) : ?>
-                    <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_url() ); ?>" class="button btsld-upgrade-tab-btn" target="_blank" rel="noopener noreferrer">
-                        <span class="dashicons dashicons-star-filled" aria-hidden="true"></span> <?php esc_html_e( 'Upgrade to Pro', 'bot-traffic-shield' ); ?>
-                    </a>
-                <?php endif; ?>
-            </nav>
-
-            <!-- TAB 1: DASHBOARD & CHARTS -->
+            <?php if ( 'dashboard' === $screen ) : ?>
+            <!-- DASHBOARD (ANALYTICS ONLY) -->
             <div id="tab-dashboard" class="btsld-tab-content btsld-tab-active">
 
                 <!-- System Health & Status Bar -->
@@ -1224,14 +1345,12 @@ class BTSLD_Admin {
                             </h2>
                             <p class="btsld-card-desc"><?php esc_html_e( 'Real-time activity of crawler and scraper requests stopped before loading WordPress.', 'bot-traffic-shield' ); ?></p>
                         </div>
-                        <?php if ( $activity_log_enabled ) : ?>
-                            <div>
-                                <a href="#tab-log" class="button button-secondary btsld-nav-to-log">
-                                    <span class="dashicons dashicons-list-view"></span>
-                                    <?php esc_html_e( 'View Full Activity Log', 'bot-traffic-shield' ); ?> (<?php echo esc_html( number_format_i18n( $total_logs ) ); ?>) &rarr;
-                                </a>
-                            </div>
-                        <?php endif; ?>
+                        <div>
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::ACTIVITY_LOG_SLUG ) ); ?>" class="button button-secondary">
+                                <span class="dashicons dashicons-list-view"></span>
+                                <?php esc_html_e( 'View Full Activity Log', 'bot-traffic-shield' ); ?> (<?php echo esc_html( number_format_i18n( $total_logs ) ); ?>) &rarr;
+                            </a>
+                        </div>
                     </div>
 
                     <div class="btsld-table-responsive" id="btsld-recent-feed-container">
@@ -1308,18 +1427,18 @@ class BTSLD_Admin {
                         <div class="btsld-insight-icon icon-blue"><span class="dashicons dashicons-media-spreadsheet"></span></div>
                         <div class="btsld-insight-content">
                             <h3><?php esc_html_e( 'Audit & Export Reports', 'bot-traffic-shield' ); ?></h3>
-                            <p><?php esc_html_e( 'Need crawler data for executive reporting or security audits? Download UTF-8 Excel-ready CSV exports anytime from the Activity Log tab.', 'bot-traffic-shield' ); ?></p>
-                            <?php if ( $activity_log_enabled ) : ?>
-                                <a href="#tab-log" class="btsld-link-arrow btsld-nav-to-log"><?php esc_html_e( 'Go to CSV Export', 'bot-traffic-shield' ); ?> &rarr;</a>
-                            <?php endif; ?>
+                            <p><?php esc_html_e( 'Need crawler data for executive reporting or security audits? Download UTF-8 Excel-ready CSV exports anytime from the Activity Log page.', 'bot-traffic-shield' ); ?></p>
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::ACTIVITY_LOG_SLUG ) ); ?>" class="btsld-link-arrow"><?php esc_html_e( 'Go to CSV Export', 'bot-traffic-shield' ); ?> &rarr;</a>
                         </div>
                     </div>
                 </div>
 
             </div>
+            <?php endif; ?>
 
-            <!-- TAB 2: GENERAL SETTINGS -->
-            <div id="tab-settings" class="btsld-tab-content">
+            <?php if ( 'settings' === $screen ) : ?>
+            <!-- GENERAL SETTINGS -->
+            <div id="tab-settings" class="btsld-tab-content btsld-tab-active">
                 <form action="options.php" method="post">
                     <?php settings_fields( 'btsld_settings_group' ); ?>
                     
@@ -1381,10 +1500,25 @@ class BTSLD_Admin {
                     </div>
                 </form>
             </div>
+            <?php endif; ?>
 
-            <!-- TAB 4: ACTIVITY LOG & CSV EXPORT -->
-            <?php if ( $activity_log_enabled ) : ?>
-            <div id="tab-log" class="btsld-tab-content">
+            <?php if ( 'activity_log' === $screen ) : ?>
+            <!-- ACTIVITY LOG & CSV EXPORT -->
+            <div id="tab-log" class="btsld-tab-content btsld-tab-active">
+            <?php if ( ! $activity_log_enabled ) : ?>
+                <div class="btsld-card">
+                    <div class="btsld-empty-state">
+                        <span class="dashicons dashicons-list-view"></span>
+                        <h4><?php esc_html_e( 'Activity Log is turned off', 'bot-traffic-shield' ); ?></h4>
+                        <p><?php esc_html_e( 'Detailed blocked-request entries are not being stored or displayed. Turn the Activity Log on in General Settings to see them here.', 'bot-traffic-shield' ); ?></p>
+                        <p>
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_SLUG ) ); ?>" class="button button-primary">
+                                <?php esc_html_e( 'Open General Settings', 'bot-traffic-shield' ); ?>
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            <?php else : ?>
                 <div class="btsld-card" id="btsld-log-card">
                     <div class="btsld-card-header">
                         <div>
@@ -1453,6 +1587,7 @@ class BTSLD_Admin {
                         </div>
                     </form>
                 </div>
+            <?php endif; ?>
             </div>
             <?php endif; ?>
         </div>

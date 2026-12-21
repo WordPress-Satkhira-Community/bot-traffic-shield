@@ -88,8 +88,8 @@ class BTSLD_Admin_Bar {
         $count_today = $this->get_today_blocked_count();
         $count_total = (int) get_option( 'btsld_blocked_count', 0 );
 
-        // Settings URL base
-        $settings_base = admin_url( 'admin.php?page=bot-traffic-shield' );
+        // Dashboard URL base
+        $settings_base = admin_url( 'admin.php?page=' . BTSLD_Admin::MENU_SLUG );
 
         // Admin bar parent node title
         $title = sprintf(
@@ -118,8 +118,8 @@ class BTSLD_Admin_Bar {
             array(
                 'parent' => 'btsld_admin_bar',
                 'id'     => 'btsld_nav_dashboard',
-                'title'  => esc_html__( '📊 Dashboard & Charts', 'bot-traffic-shield' ),
-                'href'   => esc_url( $settings_base . '#tab-dashboard' ),
+                'title'  => esc_html__( '📊 Dashboard', 'bot-traffic-shield' ),
+                'href'   => esc_url( $settings_base ),
             )
         );
 
@@ -129,7 +129,7 @@ class BTSLD_Admin_Bar {
                 'parent' => 'btsld_admin_bar',
                 'id'     => 'btsld_nav_ai_rules',
                 'title'  => esc_html__( '🤖 AI Crawler Rules', 'bot-traffic-shield' ),
-                'href'   => esc_url( admin_url( 'admin.php?page=bot-traffic-shield-policies&tab=ai-policies' ) ),
+                'href'   => esc_url( admin_url( 'admin.php?page=' . BTSLD_Admin::RULES_SLUG . '&tab=ai-policies' ) ),
             )
         );
 
@@ -140,7 +140,7 @@ class BTSLD_Admin_Bar {
                     'parent' => 'btsld_admin_bar',
                     'id'     => 'btsld_nav_logs',
                     'title'  => esc_html__( '📋 Blocked Activity Log', 'bot-traffic-shield' ),
-                    'href'   => esc_url( $settings_base . '#tab-log' ),
+                    'href'   => esc_url( admin_url( 'admin.php?page=' . BTSLD_Admin::ACTIVITY_LOG_SLUG ) ),
                 )
             );
         }
@@ -151,7 +151,7 @@ class BTSLD_Admin_Bar {
                 'parent' => 'btsld_admin_bar',
                 'id'     => 'btsld_nav_settings',
                 'title'  => esc_html__( '⚙️ General Settings', 'bot-traffic-shield' ),
-                'href'   => esc_url( $settings_base . '#tab-settings' ),
+                'href'   => esc_url( admin_url( 'admin.php?page=' . BTSLD_Admin::SETTINGS_SLUG ) ),
             )
         );
 

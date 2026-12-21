@@ -233,7 +233,7 @@ class BTSLD_Admin_Notice {
         $queries_saved = BTSLD_Core::format_compact_number( BTSLD_Core::get_queries_saved( $total_blocked ) );
 
         $dashboard_url = admin_url( 'admin.php?page=' . BTSLD_Admin::MENU_SLUG );
-        $settings_url  = admin_url( 'admin.php?page=' . BTSLD_Admin::MENU_SLUG . '#tab-settings' );
+        $settings_url  = admin_url( 'admin.php?page=' . BTSLD_Admin::SETTINGS_SLUG );
         $policies_url  = class_exists( 'BTSLD_Premium' ) && method_exists( 'BTSLD_Premium', 'get_page_url' )
             ? BTSLD_Premium::get_page_url( 'ai-policies' )
             : $dashboard_url;

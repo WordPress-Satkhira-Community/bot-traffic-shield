@@ -125,7 +125,7 @@ final class BTSLD_Bot_Traffic_Shield {
     public function plugin_action_links( $links ) {
         $settings_link = sprintf(
             '<a href="%s">%s</a>',
-            esc_url( admin_url( 'admin.php?page=bot-traffic-shield' ) ),
+            esc_url( admin_url( 'admin.php?page=' . BTSLD_Admin::SETTINGS_SLUG ) ),
             esc_html__( 'Settings', 'bot-traffic-shield' )
         );
 
