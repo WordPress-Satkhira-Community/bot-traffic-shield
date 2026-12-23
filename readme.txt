@@ -5,7 +5,7 @@ Tags: Bad Bots, block bots, Stop Bots, AI Spider, AI Crawler
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -328,9 +328,10 @@ No. The free version works completely offline on your server. No API keys, no ac
 
 == Changelog ==
 
-= Unreleased =
+= 2.4.0 (2026-12-23) =
 * **New:** The Upgrade to Pro page shows all plans and prices (monthly, annual, lifetime) with a 7-day free trial, and opens the Freemius checkout popup without leaving your dashboard.
-* **Improved:** Upgrade buttons on the Bot Shield pages now open the in-dashboard pricing page.
+* **Improved:** Upgrade buttons on the Bot Shield pages and in the upgrade notice now open the in-dashboard pricing page.
+* **Improved:** Locked Pro screens offer the 7-day free trial directly.
 * **Improved:** General Settings and Activity Log are now separate Bot Shield menu pages instead of tabs on the Dashboard. The Dashboard page shows analytics only.
 * **Improved:** Old Dashboard tab bookmarks (#tab-settings, #tab-log) redirect to the new General Settings and Activity Log pages.
 
@@ -442,6 +443,9 @@ No. The free version works completely offline on your server. No API keys, no ac
 * Custom User-Agent blocking
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+See Pro plans and start a 7-day free trial without leaving your dashboard. General Settings and Activity Log now have their own menu pages.
 
 = 2.3.0 =
 Updates plugin release metadata and declares compatibility with WordPress 7.2. Recommended update for all users.

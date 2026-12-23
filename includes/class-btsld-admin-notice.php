@@ -9,7 +9,7 @@
  *    reminder cooldown that disappears automatically whenever Bot Traffic Shield Pro is activated.
  *
  * @package BotTrafficShield
- * @version 2.3.0
+ * @version 2.4.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -3,7 +3,7 @@
  * Core protection and data engine for Bot Traffic Shield.
  *
  * @package BotTrafficShield
- * @version 2.3.0
+ * @version 2.4.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
