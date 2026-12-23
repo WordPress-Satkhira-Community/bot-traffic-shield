@@ -329,6 +329,8 @@ No. The free version works completely offline on your server. No API keys, no ac
 == Changelog ==
 
 = Unreleased =
+* **New:** The Upgrade to Pro page shows all plans and prices (monthly, annual, lifetime) with a 7-day free trial, and opens the Freemius checkout popup without leaving your dashboard.
+* **Improved:** Upgrade buttons on the Bot Shield pages now open the in-dashboard pricing page.
 * **Improved:** General Settings and Activity Log are now separate Bot Shield menu pages instead of tabs on the Dashboard. The Dashboard page shows analytics only.
 * **Improved:** Old Dashboard tab bookmarks (#tab-settings, #tab-log) redirect to the new General Settings and Activity Log pages.
 
@@ -480,6 +482,14 @@ Improved interface and performance. Recommended update for all users.
 = 1.0.0 =
 Initial release of Bot Traffic Shield.
 
+== External services ==
+
+Bot Traffic Shield can open the Freemius Checkout popup so you can buy Bot Traffic Shield Pro without leaving your dashboard. Freemius is the payment and licensing provider for the Pro version.
+
+Nothing is loaded from Freemius until you click a buy button on a Bot Shield Pro screen. Clicking it loads the checkout script from checkout.freemius.com and opens the checkout, which sends Freemius your browser's usual request data (such as IP address and User-Agent), the selected plan, and whatever you enter in the checkout form.
+
+[Freemius terms of service](https://freemius.com/terms/) | [Freemius privacy policy](https://freemius.com/privacy/)
+
 == Privacy Policy ==
 
 Bot Traffic Shield logs the following information when a bot is blocked (if logging is enabled):
@@ -488,7 +498,7 @@ Bot Traffic Shield logs the following information when a bot is blocked (if logg
 *   Request timestamp
 *   Bot identifier
 
-All data is stored locally in your WordPress database. No information is sent to external servers. You can disable logging or clear logs at any time from the plugin settings. Daily statistics are automatically pruned after 60 days to minimize database usage.
+All log data is stored locally in your WordPress database and is not sent to external servers. The optional Pro checkout is described under External services. You can disable logging or clear logs at any time from the plugin settings. Daily statistics are automatically pruned after 60 days to minimize database usage.
 
 == Support ==
 

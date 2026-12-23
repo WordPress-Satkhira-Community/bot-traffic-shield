@@ -29,6 +29,13 @@ class BTSLD_Premium {
     const UPGRADE_SLUG = 'bot-traffic-shield-upgrade';
 
     /**
+     * Freemius product ID and public key of Bot Traffic Shield Pro, used by the
+     * checkout popup. Both are public values.
+     */
+    const FS_PRODUCT_ID = '40970';
+    const FS_PUBLIC_KEY = 'pk_a5ccfe5aa743ae44cad0865104882';
+
+    /**
      * Singleton instance.
      *
      * @var BTSLD_Premium|null
@@ -127,6 +134,15 @@ class BTSLD_Premium {
      */
     public static function get_upgrade_url() {
         return (string) apply_filters( 'btsld_upgrade_url', 'https://wpsatkhira.com/bot-traffic-shield.html#pricing' );
+    }
+
+    /**
+     * Admin URL of the in-dashboard plans and pricing page.
+     *
+     * @return string
+     */
+    public static function get_upgrade_page_url() {
+        return admin_url( 'admin.php?page=' . self::UPGRADE_SLUG );
     }
 
     /**
@@ -857,6 +873,28 @@ class BTSLD_Premium {
             array( 'btsld-admin-css' ),
             BTSLD_VERSION
         );
+
+        if ( self::is_active() ) {
+            return;
+        }
+
+        // checkout.freemius.com is only contacted once a buy button is clicked.
+        wp_enqueue_script(
+            'btsld-checkout',
+            BTSLD_PLUGIN_URL . 'assets/js/btsld-checkout.js',
+            array( 'jquery' ), // Required by checkout.js.
+            BTSLD_VERSION,
+            true
+        );
+        wp_localize_script(
+            'btsld-checkout',
+            'btsldCheckout',
+            array(
+                'scriptUrl' => 'https://checkout.freemius.com/checkout.js',
+                'productId' => self::FS_PRODUCT_ID,
+                'publicKey' => self::FS_PUBLIC_KEY,
+            )
+        );
     }
 
     /**
@@ -1041,6 +1079,242 @@ class BTSLD_Premium {
     }
 
     /**
+     * Plans shown on the pricing cards and offered in the checkout popup. Each
+     * Freemius plan has its own site limit. Prices are in USD and must match
+     * the Freemius dashboard.
+     *
+     * @return array Plan ID => plan. `licenses` 0 means unlimited.
+     */
+    private static function get_checkout_plans() {
+        return array(
+            '71032' => array(
+                'name'        => __( 'Starter', 'bot-traffic-shield' ),
+                'label'       => __( 'Starter: 1 site', 'bot-traffic-shield' ),
+                'sites'       => __( '1 Website License', 'bot-traffic-shield' ),
+                'licenses'    => 1,
+                'popular'     => false,
+                'description' => __( 'Ideal for content creators, bloggers, and single business sites.', 'bot-traffic-shield' ),
+                'prices'      => array(
+                    'monthly' => '4.99',
+                    'yearly'  => '29.99',
+                    'onetime' => '59.99',
+                ),
+                'yearly_note' => __( 'Billed annually at $29.99/yr ($2.50/mo) • Save 50%', 'bot-traffic-shield' ),
+                'features'    => array(
+                    array( __( 'All Free Core features', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Behavioral Bot Detection (Bot Score)', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Multi-Tier Rate Limiting (429s)', 'bot-traffic-shield' ), '' ),
+                    array( __( 'IP Management with Expiring Bans', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Fake Search Bot DNS Verification', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Unknown Bot Discovery Engine', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Email & Webhook Alerts', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Cloudflare Edge Sync', 'bot-traffic-shield' ), 'excluded' ),
+                    array( __( 'White-Label Agency Branding', 'bot-traffic-shield' ), 'excluded' ),
+                ),
+            ),
+            '71174' => array(
+                'name'        => __( 'Professional', 'bot-traffic-shield' ),
+                'label'       => __( 'Professional: 5 sites', 'bot-traffic-shield' ),
+                'sites'       => __( '5 Website Licenses', 'bot-traffic-shield' ),
+                'licenses'    => 5,
+                'popular'     => true,
+                'description' => __( 'The ideal solution for growing publishers, businesses & freelancers.', 'bot-traffic-shield' ),
+                'prices'      => array(
+                    'monthly' => '9.99',
+                    'yearly'  => '59.99',
+                    'onetime' => '99.99',
+                ),
+                'yearly_note' => __( 'Billed annually at $59.99/yr ($5.00/mo) • Save 50%', 'bot-traffic-shield' ),
+                'features'    => array(
+                    array( __( 'Everything in Starter', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( '5 site licenses', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( 'Path-Based Rules & Visual Builder', 'bot-traffic-shield' ), '' ),
+                    array( __( 'WooCommerce & API Scraping Shield', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Slack, Discord & Telegram Alerts', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Traffic Heatmaps & Target URL Analytics', 'bot-traffic-shield' ), '' ),
+                    array( __( 'robots.txt Compliance Monitoring', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Cloudflare Edge Synchronization', 'bot-traffic-shield' ), '' ),
+                    array( __( 'White-Label Agency Branding', 'bot-traffic-shield' ), 'excluded' ),
+                ),
+            ),
+            '71175' => array(
+                'name'        => __( 'Agency', 'bot-traffic-shield' ),
+                'label'       => __( 'Agency: 25 sites', 'bot-traffic-shield' ),
+                'sites'       => __( '25 Website Licenses', 'bot-traffic-shield' ),
+                'licenses'    => 25,
+                'popular'     => false,
+                'description' => __( 'Tailored for digital agencies, web studios, and site managers.', 'bot-traffic-shield' ),
+                'prices'      => array(
+                    'monthly' => '19.99',
+                    'yearly'  => '99.99',
+                    'onetime' => '149.99',
+                ),
+                'yearly_note' => __( 'Billed annually at $99.99/yr ($8.33/mo) • Save 58%', 'bot-traffic-shield' ),
+                'features'    => array(
+                    array( __( 'Everything in Professional', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( '25 site licenses', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( 'White-Label Custom Branding', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( 'Executive Client PDF Reports', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Automated Monthly Client Delivery', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Cloud Bot Intelligence Feed', 'bot-traffic-shield' ), '' ),
+                    array( __( 'WordPress Multisite Compatibility', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Priority Ticket Support (12h SLA)', 'bot-traffic-shield' ), '' ),
+                ),
+            ),
+            '71176' => array(
+                'name'        => __( 'Unlimited', 'bot-traffic-shield' ),
+                'label'       => __( 'Unlimited sites', 'bot-traffic-shield' ),
+                'sites'       => __( 'Unlimited Websites', 'bot-traffic-shield' ),
+                'licenses'    => 0,
+                'popular'     => false,
+                'description' => __( 'Uncapped protection for high-scale agencies and enterprise networks.', 'bot-traffic-shield' ),
+                'prices'      => array(
+                    'monthly' => '29.99',
+                    'yearly'  => '149.99',
+                    'onetime' => '199.99',
+                ),
+                'yearly_note' => __( 'Billed annually at $149.99/yr ($12.50/mo) • Save 58%', 'bot-traffic-shield' ),
+                'features'    => array(
+                    array( __( 'Everything in Agency', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( 'Unlimited WordPress Websites', 'bot-traffic-shield' ), 'strong' ),
+                    array( __( 'Full White-Label Rebranding', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Direct Slack / Skype Channel Support', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Custom Server Rule Implementation Help', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Early Access to All Beta Modules', 'bot-traffic-shield' ), '' ),
+                    array( __( 'Lifetime Core Guarantee option', 'bot-traffic-shield' ), '' ),
+                ),
+            ),
+        );
+    }
+
+    /**
+     * Plan picker and trial button on locked screens. Without JavaScript the
+     * button links to the pricing page on the website.
+     */
+    private function render_buy_controls() {
+        ?>
+        <span class="btsld-buy">
+            <label class="screen-reader-text" for="btsld-buy-plan"><?php esc_html_e( 'Plan', 'bot-traffic-shield' ); ?></label>
+            <select id="btsld-buy-plan" class="btsld-buy-plan">
+                <?php foreach ( self::get_checkout_plans() as $plan_id => $plan ) : ?>
+                    <option value="<?php echo esc_attr( $plan_id ); ?>" data-licenses="<?php echo esc_attr( $plan['licenses'] ); ?>"<?php selected( $plan['popular'] ); ?>><?php echo esc_html( $plan['label'] ); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <a href="<?php echo esc_url( self::get_upgrade_url() ); ?>" class="button button-primary btsld-buy-btn" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Start 7-Day Free Trial', 'bot-traffic-shield' ); ?></a>
+        </span>
+        <?php
+    }
+
+    /**
+     * Pricing heading, billing toggle and plan cards.
+     */
+    private function render_pricing() {
+        $periods = array(
+            'monthly' => __( 'Monthly', 'bot-traffic-shield' ),
+            'yearly'  => __( 'Annual / Yearly', 'bot-traffic-shield' ),
+            'onetime' => __( 'Lifetime', 'bot-traffic-shield' ),
+        );
+        ?>
+        <section class="btsld-pricing" data-period="yearly" aria-label="<?php esc_attr_e( 'Pricing', 'bot-traffic-shield' ); ?>">
+            <div class="btsld-billing-toggle" role="group" aria-label="<?php esc_attr_e( 'Billing period', 'bot-traffic-shield' ); ?>">
+                <?php foreach ( $periods as $period => $label ) : ?>
+                    <button type="button" class="btsld-billing-btn" data-period="<?php echo esc_attr( $period ); ?>" aria-pressed="<?php echo 'yearly' === $period ? 'true' : 'false'; ?>">
+                        <?php echo esc_html( $label ); ?>
+                        <?php if ( 'yearly' === $period ) : ?>
+                            <span class="btsld-save-badge"><?php esc_html_e( 'Save up to 58%', 'bot-traffic-shield' ); ?></span>
+                        <?php endif; ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="btsld-pricing-grid">
+                <?php
+                foreach ( self::get_checkout_plans() as $plan_id => $plan ) {
+                    $this->render_price_card( $plan_id, $plan );
+                }
+                ?>
+            </div>
+
+            <p class="btsld-trial-note"><strong><?php esc_html_e( '7-day free trial on monthly and annual billing.', 'bot-traffic-shield' ); ?></strong> <?php esc_html_e( 'A payment method is required.', 'bot-traffic-shield' ); ?></p>
+        </section>
+        <?php
+    }
+
+    /**
+     * One plan card. The text for every billing period is printed, and CSS shows
+     * the one that matches the section's data-period.
+     *
+     * @param int|string $plan_id Freemius plan ID.
+     * @param array      $plan    Plan from get_checkout_plans().
+     */
+    private function render_price_card( $plan_id, $plan ) {
+        $name_id = 'btsld-plan-' . $plan_id;
+        $suffix  = array(
+            'monthly' => __( '/mo', 'bot-traffic-shield' ),
+            'yearly'  => __( '/yr', 'bot-traffic-shield' ),
+            'onetime' => __( 'one-time', 'bot-traffic-shield' ),
+        );
+        $notes   = array(
+            'monthly' => __( 'Billed monthly • 7-day free trial', 'bot-traffic-shield' ),
+            'yearly'  => $plan['yearly_note'],
+            'onetime' => __( 'One-time payment • Lifetime license & updates', 'bot-traffic-shield' ),
+        );
+        ?>
+        <div class="btsld-card btsld-price-card<?php echo $plan['popular'] ? ' is-popular' : ''; ?>">
+            <?php if ( $plan['popular'] ) : ?>
+                <span class="btsld-popular-badge"><?php esc_html_e( 'Most Popular', 'bot-traffic-shield' ); ?></span>
+            <?php endif; ?>
+            <h2 class="btsld-price-name" id="<?php echo esc_attr( $name_id ); ?>"><?php echo esc_html( $plan['name'] ); ?></h2>
+            <div class="btsld-price-sites"><?php echo esc_html( $plan['sites'] ); ?></div>
+            <span class="btsld-trial-pill btsld-if-recurring"><span aria-hidden="true">🎁</span> <?php esc_html_e( '7-Day Free Trial', 'bot-traffic-shield' ); ?></span>
+            <span class="btsld-trial-pill btsld-if-onetime"><span aria-hidden="true">💎</span> <?php esc_html_e( 'Lifetime License', 'bot-traffic-shield' ); ?></span>
+
+            <?php foreach ( $plan['prices'] as $period => $price ) : ?>
+                <div class="btsld-if-<?php echo esc_attr( $period ); ?>">
+                    <div class="btsld-price-amount"><span class="btsld-price-value">$<?php echo esc_html( $price ); ?></span> <span class="btsld-price-period"><?php echo esc_html( $suffix[ $period ] ); ?></span></div>
+                    <div class="btsld-price-note"><?php echo esc_html( $notes[ $period ] ); ?></div>
+                </div>
+            <?php endforeach; ?>
+
+            <p class="btsld-price-desc"><?php echo esc_html( $plan['description'] ); ?></p>
+
+            <ul class="btsld-price-features">
+                <?php foreach ( $plan['features'] as $feature ) : ?>
+                    <li class="<?php echo esc_attr( $feature[1] ? 'is-' . $feature[1] : '' ); ?>">
+                        <span class="btsld-price-mark" aria-hidden="true"><?php echo 'excluded' === $feature[1] ? '–' : '✓'; ?></span>
+                        <?php if ( 'excluded' === $feature[1] ) : ?>
+                            <span class="screen-reader-text"><?php esc_html_e( 'Not included:', 'bot-traffic-shield' ); ?></span>
+                        <?php endif; ?>
+                        <span><?php echo esc_html( $feature[0] ); ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <a href="<?php echo esc_url( self::get_upgrade_url() ); ?>" class="button <?php echo $plan['popular'] ? 'button-primary' : 'button-secondary'; ?> btsld-buy-btn" data-plan-id="<?php echo esc_attr( $plan_id ); ?>" data-licenses="<?php echo esc_attr( $plan['licenses'] ); ?>" aria-describedby="<?php echo esc_attr( $name_id ); ?>" target="_blank" rel="noopener noreferrer">
+                <span class="btsld-if-recurring"><?php esc_html_e( 'Start 7-Day Free Trial', 'bot-traffic-shield' ); ?></span>
+                <span class="btsld-if-onetime"><?php esc_html_e( 'Get Lifetime License', 'bot-traffic-shield' ); ?></span>
+            </a>
+        </div>
+        <?php
+    }
+
+    /**
+     * Next steps, revealed after a completed purchase.
+     */
+    private function render_purchase_notice() {
+        ?>
+        <div role="status">
+            <div class="notice notice-success inline btsld-buy-success" hidden>
+                <p>
+                    <?php esc_html_e( 'Thank you for your order. Check your email for the Bot Traffic Shield Pro download and license key, then upload the zip file.', 'bot-traffic-shield' ); ?>
+                    <a href="<?php echo esc_url( network_admin_url( 'plugin-install.php?tab=upload' ) ); ?>"><?php esc_html_e( 'Upload plugin', 'bot-traffic-shield' ); ?></a>
+                </p>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
      * Locked screen shown when Pro is not active.
      *
      * @param array $page Page definition.
@@ -1059,12 +1333,11 @@ class BTSLD_Premium {
             <?php $this->render_feature_list( $page['features'] ); ?>
 
             <div class="btsld-locked-cta">
-                <a href="<?php echo esc_url( self::get_upgrade_url() ); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer">
-                    <?php esc_html_e( 'Upgrade to Pro', 'bot-traffic-shield' ); ?>
+                <?php $this->render_buy_controls(); ?>
+                <a href="<?php echo esc_url( self::get_upgrade_page_url() ); ?>" class="button button-secondary">
+                    <?php esc_html_e( 'See plans and pricing', 'bot-traffic-shield' ); ?>
                 </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::UPGRADE_SLUG ) ); ?>" class="button button-secondary">
-                    <?php esc_html_e( 'See all Pro features', 'bot-traffic-shield' ); ?>
-                </a>
+                <p class="btsld-locked-note"><?php esc_html_e( '7-day free trial on monthly and annual billing.', 'bot-traffic-shield' ); ?> <?php esc_html_e( 'A payment method is required.', 'bot-traffic-shield' ); ?></p>
                 <p class="btsld-locked-note">
                     <?php
                     printf(
@@ -1075,6 +1348,7 @@ class BTSLD_Premium {
                     ?>
                 </p>
             </div>
+            <?php $this->render_purchase_notice(); ?>
         </div>
         <?php
     }
@@ -1116,17 +1390,15 @@ class BTSLD_Premium {
             return;
         }
         ?>
-        <div class="wrap btsld-wrap">
+        <div class="wrap btsld-wrap btsld-upgrade-page">
             <?php self::render_header( __( 'Bot Traffic Shield Pro', 'bot-traffic-shield' ), __( 'Detect. Understand. Control.', 'bot-traffic-shield' ), 'dashicons-star-filled' ); ?>
 
-            <div class="btsld-card btsld-upgrade-hero">
-                <div>
-                    <h2><?php esc_html_e( 'Advanced Bot Detection, Traffic Control & AI Crawl Intelligence', 'bot-traffic-shield' ); ?></h2>
-                    <p class="btsld-locked-desc"><?php esc_html_e( 'The free plugin blocks the AI bots you already know about. Pro shows you who is crawling your site and how they behave. It scores unknown bots, rate-limits aggressive crawlers, verifies real search engines, and lets you control exactly who can crawl your content.', 'bot-traffic-shield' ); ?></p>
-                </div>
-                <a href="<?php echo esc_url( self::get_upgrade_url() ); ?>" class="button button-primary button-hero" target="_blank" rel="noopener noreferrer">
-                    <?php esc_html_e( 'Get Bot Traffic Shield Pro', 'bot-traffic-shield' ); ?>
-                </a>
+            <?php $this->render_purchase_notice(); ?>
+            <?php $this->render_pricing(); ?>
+
+            <div class="btsld-card btsld-upgrade-overview">
+                <h2><?php esc_html_e( 'Advanced Bot Detection, Traffic Control & AI Crawl Intelligence', 'bot-traffic-shield' ); ?></h2>
+                <p class="btsld-locked-desc"><?php esc_html_e( 'The free plugin blocks the AI bots you already know about. Pro shows you who is crawling your site and how they behave. It scores unknown bots, rate-limits aggressive crawlers, verifies real search engines, and lets you control exactly who can crawl your content.', 'bot-traffic-shield' ); ?></p>
             </div>
 
             <?php $pages = self::get_pages(); ?>

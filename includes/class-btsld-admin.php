@@ -383,7 +383,7 @@ class BTSLD_Admin {
                                     <button type="button" id="btsld-deselect-all-pro-ai" class="button button-secondary"><?php esc_html_e( 'Deselect All', 'bot-traffic-shield' ); ?></button>
                                 </div>
                             <?php else : ?>
-                                <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_url() ); ?>" class="button button-primary btsld-upgrade-btn" target="_blank" rel="noopener">
+                                <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_page_url() ); ?>" class="button button-primary btsld-upgrade-btn">
                                     <span class="dashicons dashicons-star-filled"></span>
                                     <span><?php esc_html_e( 'Upgrade to Pro', 'bot-traffic-shield' ); ?></span>
                                 </a>
@@ -423,7 +423,7 @@ class BTSLD_Admin {
                                     <div class="btsld-pro-card-lock-footer">
                                         <span class="btsld-pro-lock-notice">
                                             <span class="dashicons dashicons-lock"></span>
-                                            <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_url() ); ?>" class="btsld-pro-unlock-link"><?php esc_html_e( 'Unlock with Pro', 'bot-traffic-shield' ); ?> &rarr;</a>
+                                            <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_page_url() ); ?>" class="btsld-pro-unlock-link"><?php esc_html_e( 'Unlock with Pro', 'bot-traffic-shield' ); ?> &rarr;</a>
                                         </span>
                                     </div>
                                 <?php endif; ?>
@@ -1093,7 +1093,7 @@ class BTSLD_Admin {
                         <?php echo $is_shield_enabled ? esc_html__( 'Shield Active', 'bot-traffic-shield' ) : esc_html__( 'Shield Paused', 'bot-traffic-shield' ); ?>
                     </span>
                     <?php if ( class_exists( 'BTSLD_Premium' ) && ! BTSLD_Premium::is_active() ) : ?>
-                        <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_url() ); ?>" class="button btsld-upgrade-tab-btn" target="_blank" rel="noopener noreferrer">
+                        <a href="<?php echo esc_url( BTSLD_Premium::get_upgrade_page_url() ); ?>" class="button btsld-upgrade-tab-btn">
                             <span class="dashicons dashicons-star-filled" aria-hidden="true"></span> <?php esc_html_e( 'Upgrade to Pro', 'bot-traffic-shield' ); ?>
                         </a>
                     <?php endif; ?>

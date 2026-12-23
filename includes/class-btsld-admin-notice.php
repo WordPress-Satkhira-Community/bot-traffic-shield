@@ -352,7 +352,7 @@ class BTSLD_Admin_Notice {
      * @return array
      */
     private function get_pro_notice_payload() {
-        $upgrade_url  = class_exists( 'BTSLD_Premium' ) ? BTSLD_Premium::get_upgrade_url() : 'https://wpsatkhira.com/bot-traffic-shield.html#pricing';
+        $upgrade_url  = class_exists( 'BTSLD_Premium' ) ? BTSLD_Premium::get_upgrade_page_url() : 'https://wpsatkhira.com/bot-traffic-shield.html#pricing';
         $features_url = class_exists( 'BTSLD_Premium' )
             ? admin_url( 'admin.php?page=' . BTSLD_Premium::UPGRADE_SLUG )
             : admin_url( 'admin.php?page=' . BTSLD_Admin::MENU_SLUG );
@@ -376,7 +376,7 @@ class BTSLD_Admin_Notice {
             'primary_cta'   => array(
                 'label'    => __( 'Upgrade to Pro', 'bot-traffic-shield' ),
                 'url'      => $upgrade_url,
-                'external' => true,
+                'external' => ! class_exists( 'BTSLD_Premium' ),
             ),
             'secondary_cta' => array(
                 'label'    => __( 'View Pro Features', 'bot-traffic-shield' ),
